@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolkit Elektronika Digital V2</title>
+    <style>
+        /* --- Global & Theme --- */
+        :root {
+            --bg-color: #1a1a1d;
+            --surface-color: #2c2c34;
+            --primary-color: #00bfff; /* Deep Sky Blue */
+            --text-color: #f0f0f0;
+            --border-color: #4a4a52;
+            --input-bg: #3a3a42;
+            --success-color: #00b894;
+            --header-color: #c3073f; /* A strong red for headers */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px; /* Lebarkan sedikit untuk data yang lebih banyak */
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            border-top: 5px solid var(--header-color);
+        }
+        
+        h1 {
+            color: var(--text-color);
+            text-align: center;
+            margin-top: 0;
+            padding: 20px;
+            background-color: var(--header-color);
+            font-size: 1.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        /* --- Struktur TAB --- */
+        .tab-nav {
+            display: flex;
+            background-color: #25252b;
+        }
+
+        .tab-link {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-color);
+            font-size: 1em;
+            flex-grow: 1;
+            transition: background-color 0.3s, color 0.3s, border-bottom 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-link:hover {
+            background-color: var(--input-bg);
+            color: var(--primary-color);
+        }
+
+        .tab-link.active {
+            background-color: var(--surface-color);
+            color: var(--primary-color);
+            font-weight: bold;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .tab-pane {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Elemen Form & Konten --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 191, 255, 0.3);
+        }
+        
+        select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23e0e0e0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: .65em auto;
+        }
+
+        .resistor-bands {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #25252b;
+            border-left: 5px solid var(--success-color);
+            border-radius: 5px;
+            font-size: 1.2em;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            word-break: break-all;
+        }
+        
+        .result-box strong {
+            color: var(--success-color);
+            font-size: 1.3em;
+            margin: 0 8px;
+        }
+        
+        /* Tabel untuk spesifikasi */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .spec-table th, .spec-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        .spec-table th {
+            background-color: #3a3a42;
+            color: var(--primary-color);
+            width: 35%;
+            font-weight: bold;
+        }
+        .spec-table tr:last-child th,
+        .spec-table tr:last-child td {
+            border-bottom: none;
+        }
+        .spec-table td {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95em;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Toolkit Elektronika</h1>
+        <div class="tab-nav">
+            <button class="tab-link active" onclick="openTab(event, 'resistorTab')">Resistor</button>
+            <button class="tab-link" onclick="openTab(event, 'capacitorTab')">Kapasitor</button>
+            <button class="tab-link" onclick="openTab(event, 'diodeTab')">Dioda</button>
+            <button class="tab-link" onclick="openTab(event, 'transistorTab')">Transistor</button>
+            <button class="tab-link" onclick="openTab(event, 'opampTab')">IC Op-Amp</button>
+        </div>
+
+        <!-- TAB 1: KALKULATOR RESISTOR -->
+        <div id="resistorTab" class="tab-pane active">
+            <h2>Kalkulator Kode Warna Resistor</h2>
+            <div class="form-group radio-group">
+                <label><input type="radio" name="resistorType" value="4" checked onchange="toggleResistorBands()"> 4 Gelang</label>
+                <label><input type="radio" name="resistorType" value="5" onchange="toggleResistorBands()"> 5 Gelang</label>
+            </div>
+            
+            <div id="resistor4band">
+                <div class="form-group resistor-bands">
+                    <select id="r4b1" onchange="calculateResistor()"></select>
+                    <select id="r4b2" onchange="calculateResistor()"></select>
+                    <select id="r4b3" onchange="calculateResistor()"></select>
+                    <select id="r4b4" onchange="calculateResistor()"></select>
+                </div>
+            </div>
+            <div id="resistor5band" style="display:none;">
+                <div class="form-group resistor-bands">
+                    <select id="r5b1" onchange="calculateResistor()"></select>
+                    <select id="r5b2" onchange="calculateResistor()"></select>
+                    <select id="r5b3" onchange="calculateResistor()"></select>
+                    <select id="r5b4" onchange="calculateResistor()"></select>
+                    <select id="r5b5" onchange="calculateResistor()"></select>
+                </div>
+            </div>
+            
+            <div class="result-box" id="resistorResult">Pilih warna gelang untuk melihat hasil.</div>
+        </div>
+
+        <!-- TAB 2: PEMBACA KODE KAPASITOR -->
+        <div id="capacitorTab" class="tab-pane">
+            <h2>Pembaca Kode Kapasitor</h2>
+            <div class="form-group">
+                <label for="capacitorCode">Masukkan Kode (contoh: 104, 222, 473)</label>
+                <input type="text" id="capacitorCode" placeholder="Contoh: 104" oninput="calculateCapacitor()">
+            </div>
+            <div class="result-box" id="capacitorResult">Masukkan kode untuk melihat nilai.</div>
+            <h3>Catatan untuk Kapasitor ELCO:</h3>
+            <p style="text-align:center; padding: 0 20px;">Kapasitor Elektrolit (ELCO) dan Tantalum biasanya mencantumkan nilainya secara langsung pada bodinya, misalnya "100µF 25V". Anda tidak perlu menggunakan kalkulator ini untuk ELCO.</p>
+        </div>
+
+        <!-- TAB 3: SPESIFIKASI DIODA -->
+        <div id="diodeTab" class="tab-pane">
+            <h2>Spesifikasi Dioda Umum</h2>
+            <div class="form-group">
+                <label for="diodeSelect">Pilih Tipe Dioda:</label>
+                <select id="diodeSelect" onchange="showSpec('diode')">
+                    <option value="">-- Pilih Dioda --</option>
+                </select>
+            </div>
+            <div id="diodeResult" class="result-box">Pilih dioda untuk melihat spesifikasi.</div>
+        </div>
+
+        <!-- TAB 4: SPESIFIKASI TRANSISTOR -->
+        <div id="transistorTab" class="tab-pane">
+            <h2>Spesifikasi Transistor & FET</h2>
+            <div class="form-group">
+                <label for="transistorSelect">Pilih Tipe Transistor/FET:</label>
+                <select id="transistorSelect" onchange="showSpec('transistor')">
+                     <option value="">-- Pilih Transistor/FET --</option>
+                </select>
+            </div>
+            <div id="transistorResult" class="result-box">Pilih transistor/FET untuk melihat spesifikasi.</div>
+        </div>
+        
+        <!-- TAB 5: SPESIFIKASI IC OP-AMP -->
+        <div id="opampTab" class="tab-pane">
+            <h2>Spesifikasi IC Op-Amp & Lainnya</h2>
+            <div class="form-group">
+                <label for="opampSelect">Pilih Tipe IC:</label>
+                <select id="opampSelect" onchange="showSpec('opamp')">
+                    <option value="">-- Pilih IC --</option>
+                </select>
+            </div>
+            <div id="opampResult" class="result-box">Pilih IC untuk melihat spesifikasi.</div>
+        </div>
+
+    </div>
+
+    <script>
+    // --- DATA ---
+
+    const resistorData = {
+        colors: { 0: 'Hitam', 1: 'Coklat', 2: 'Merah', 3: 'Oranye', 4: 'Kuning', 5: 'Hijau', 6: 'Biru', 7: 'Ungu', 8: 'Abu-abu', 9: 'Putih' },
+        multipliers: { 0: { name: 'Hitam', value: 1 }, 1: { name: 'Coklat', value: 10 }, 2: { name: 'Merah', value: 100 }, 3: { name: 'Oranye', value: 1000 }, 4: { name: 'Kuning', value: 10000 }, 5: { name: 'Hijau', value: 100000 }, 6: { name: 'Biru', value: 1000000 }, 7: { name: 'Ungu', value: 10000000 }, '-1': { name: 'Emas', value: 0.1 }, '-2': { name: 'Perak', value: 0.01 } },
+        tolerances: { 1: { name: 'Coklat', value: '±1%' }, 2: { name: 'Merah', value: '±2%' }, 5: { name: 'Hijau', value: '±0.5%' }, 6: { name: 'Biru', value: '±0.25%' }, 7: { name: 'Ungu', value: '±0.1%' }, 8: { name: 'Abu-abu', value: '±0.05%' }, '-1': { name: 'Emas', value: '±5%' }, '-2': { name: 'Perak', value: '±10%' } }
+    };
+
+    // --- DATABASE KOMPONEN YANG DIPERLUAS ---
+    const specData = {
+        diode: {
+            // --- General Purpose Rectifier ---
+            '1N4001': { 'Tipe': 'Rectifier Umum', 'V_rrm': '50V', 'I_f(avg)': '1A', 'V_f': '~1.1V @ 1A' },
+            '1N4002': { 'Tipe': 'Rectifier Umum', 'V_rrm': '100V', 'I_f(avg)': '1A', 'V_f': '~1.1V @ 1A' },
+            '1N4003': { 'Tipe': 'Rectifier Umum', 'V_rrm': '200V', 'I_f(avg)': '1A', 'V_f': '~1.1V @ 1A' },
+            '1N4004': { 'Tipe': 'Rectifier Umum', 'V_rrm': '400V', 'I_f(avg)': '1A', 'V_f': '~1.1V @ 1A' },
+            '1N4007': { 'Tipe': 'Rectifier Umum', 'V_rrm': '1000V', 'I_f(avg)': '1A', 'V_f': '~1.1V @ 1A' },
+            '1N5408': { 'Tipe': 'Rectifier Umum', 'V_rrm': '1000V', 'I_f(avg)': '3A', 'V_f': '~1.2V @ 3A' },
+            '6A10': { 'Tipe': 'Rectifier Daya', 'V_rrm': '1000V', 'I_f(avg)': '6A', 'V_f': '~0.9V @ 6A' },
+            // --- Fast & Ultrafast Recovery ---
+            '1N4148': { 'Tipe': 'Dioda Sinyal Cepat', 'V_rrm': '100V', 'I_f': '200mA', 't_rr': '4ns' },
+            'FR107': { 'Tipe': 'Fast Recovery Rectifier', 'V_rrm': '1000V', 'I_f(avg)': '1A', 't_rr': '500ns' },
+            'UF4007': { 'Tipe': 'Ultrafast Recovery Rectifier', 'V_rrm': '1000V', 'I_f(avg)': '1A', 't_rr': '75ns' },
+            'MUR460': { 'Tipe': 'Ultrafast Power Rectifier', 'V_rrm': '600V', 'I_f(avg)': '4A', 't_rr': '75ns' },
+            // --- Schottky Diodes ---
+            '1N5817': { 'Tipe': 'Schottky', 'V_rrm': '20V', 'I_f(avg)': '1A', 'V_f': '~0.45V @ 1A (Low Vf)' },
+            '1N5819': { 'Tipe': 'Schottky', 'V_rrm': '40V', 'I_f(avg)': '1A', 'V_f': '~0.60V @ 1A (Low Vf)' },
+            '1N5822': { 'Tipe': 'Schottky', 'V_rrm': '40V', 'I_f(avg)': '3A', 'V_f': '~0.52V @ 3A (Low Vf)' },
+            'MBR10100': { 'Tipe': 'Schottky Daya', 'V_rrm': '100V', 'I_f(avg)': '10A', 'V_f': '~0.85V @ 10A (Low Vf)' },
+            // --- Zener Diodes (1W) ---
+            '1N4728A': { 'Tipe': 'Zener', 'V_z': '3.3V', 'P_d': '1W', 'I_zt': '76mA' },
+            '1N4732A': { 'Tipe': 'Zener', 'V_z': '4.7V', 'P_d': '1W', 'I_zt': '53mA' },
+            '1N4733A': { 'Tipe': 'Zener', 'V_z': '5.1V', 'P_d': '1W', 'I_zt': '49mA' },
+            '1N4735A': { 'Tipe': 'Zener', 'V_z': '6.2V', 'P_d': '1W', 'I_zt': '41mA' },
+            '1N4739A': { 'Tipe': 'Zener', 'V_z': '9.1V', 'P_d': '1W', 'I_zt': '28mA' },
+            '1N4742A': { 'Tipe': 'Zener', 'V_z': '12V', 'P_d': '1W', 'I_zt': '21mA' },
+            '1N4744A': { 'Tipe': 'Zener', 'V_z': '15V', 'P_d': '1W', 'I_zt': '17mA' },
+            // --- Other Diodes ---
+            '1N34A': { 'Tipe': 'Germanium Sinyal', 'V_rrm': '65V', 'I_f': '50mA', 'V_f': '~0.3V (Very Low Vf)' },
+            'DB107': { 'Tipe': 'Bridge Rectifier', 'V_rrm': '1000V', 'I_f(avg)': '1A', 'Kaki': '~, ~, +, -' },
+            'P6KE6.8A': { 'Tipe': 'TVS (Transient Voltage Suppressor)', 'V_br': '6.8V', 'P_ppk': '600W', 'Fungsi': 'Perlindungan lonjakan tegangan' }
+        },
+        transistor: {
+            // --- BJT Small Signal (Arus Rendah) ---
+            '2N2222A': { 'Tipe': 'NPN BJT', 'Pinout': '1:E, 2:B, 3:C (TO-18 Metal)', 'V_ceo': '40V', 'I_c': '600mA', 'hFE': '100-300', 'P_d': '500mW' },
+            '2N3904': { 'Tipe': 'NPN BJT', 'Pinout': '1:E, 2:B, 3:C (TO-92)', 'V_ceo': '40V', 'I_c': '200mA', 'hFE': '100-300', 'P_d': '625mW' },
+            '2N3906': { 'Tipe': 'PNP BJT (Komplemen 2N3904)', 'Pinout': '1:E, 2:B, 3:C (TO-92)', 'V_ceo': '-40V', 'I_c': '-200mA', 'hFE': '100-300', 'P_d': '625mW' },
+            'BC547': { 'Tipe': 'NPN BJT', 'Pinout': '1:C, 2:B, 3:E (TO-92)', 'V_ceo': '45V', 'I_c': '100mA', 'hFE': '110-800', 'P_d': '500mW' },
+            'BC548': { 'Tipe': 'NPN BJT (Low Noise)', 'Pinout': '1:C, 2:B, 3:E (TO-92)', 'V_ceo': '30V', 'I_c': '100mA', 'hFE': '110-800', 'P_d': '500mW' },
+            'BC557': { 'Tipe': 'PNP BJT (Komplemen BC547)', 'Pinout': '1:C, 2:B, 3:E (TO-92)', 'V_ceo': '-45V', 'I_c': '-100mA', 'hFE': '125-800', 'P_d': '500mW' },
+            // --- BJT Medium Power ---
+            'BD139': { 'Tipe': 'NPN BJT', 'Pinout': '1:E, 2:C, 3:B (TO-126)', 'V_ceo': '80V', 'I_c': '1.5A', 'hFE': '40-250', 'P_d': '12.5W' },
+            'BD140': { 'Tipe': 'PNP BJT (Komplemen BD139)', 'Pinout': '1:E, 2:C, 3:B (TO-126)', 'V_ceo': '-80V', 'I_c': '-1.5A', 'hFE': '40-250', 'P_d': '12.5W' },
+            'TIP31C': { 'Tipe': 'NPN BJT', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '100V', 'I_c': '3A', 'hFE': '10-50', 'P_d': '40W' },
+            'TIP32C': { 'Tipe': 'PNP BJT (Komplemen TIP31C)', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '-100V', 'I_c': '-3A', 'hFE': '10-50', 'P_d': '40W' },
+            'TIP41C': { 'Tipe': 'NPN BJT', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '100V', 'I_c': '6A', 'hFE': '15-75', 'P_d': '65W' },
+            'TIP42C': { 'Tipe': 'PNP BJT (Komplemen TIP41C)', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '-100V', 'I_c': '-6A', 'hFE': '15-75', 'P_d': '65W' },
+            // --- BJT Darlington ---
+            'TIP120': { 'Tipe': 'NPN Darlington', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '60V', 'I_c': '5A', 'hFE': 'min 1000', 'P_d': '65W' },
+            'TIP122': { 'Tipe': 'NPN Darlington', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '100V', 'I_c': '5A', 'hFE': 'min 1000', 'P_d': '65W' },
+            'TIP127': { 'Tipe': 'PNP Darlington (Komplemen TIP122)', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '-100V', 'I_c': '-5A', 'hFE': 'min 1000', 'P_d': '65W' },
+            // --- BJT High Power (Arus Tinggi) ---
+            '2N3055': { 'Tipe': 'NPN Power BJT', 'Pinout': '1:B, 2:E, Case:C (TO-3)', 'V_ceo': '60V', 'I_c': '15A', 'hFE': '20-70', 'P_d': '115W' },
+            'MJE3055T': { 'Tipe': 'NPN Power BJT', 'Pinout': '1:B, 2:C, 3:E (TO-220)', 'V_ceo': '60V', 'I_c': '10A', 'hFE': '20-70', 'P_d': '75W' },
+            '2SC5200': { 'Tipe': 'NPN Power BJT (Audio)', 'Pinout': '1:B, 2:C, 3:E (TO-264)', 'V_ceo': '230V', 'I_c': '15A', 'hFE': '55-160', 'P_d': '150W' },
+            '2SA1943': { 'Tipe': 'PNP Power BJT (Komplemen 2SC5200)', 'Pinout': '1:B, 2:C, 3:E (TO-264)', 'V_ceo': '-230V', 'I_c': '-15A', 'hFE': '55-160', 'P_d': '150W' },
+            // --- JFET ---
+            'J201': { 'Tipe': 'N-Channel JFET', 'Pinout': '1:D, 2:S, 3:G (TO-92)', 'V_ds': '40V', 'I_dss': '0.2-1mA', 'Kegunaan': 'Amplifier, Preamp' },
+            '2N5457': { 'Tipe': 'N-Channel JFET', 'Pinout': '1:D, 2:S, 3:G (TO-92)', 'V_ds': '25V', 'I_dss': '1-5mA', 'Kegunaan': 'Amplifier Sinyal' },
+            // --- MOSFET Small Signal ---
+            '2N7000': { 'Tipe': 'N-Channel MOSFET', 'Pinout': '1:S, 2:G, 3:D (TO-92)', 'V_dss': '60V', 'I_d': '200mA', 'R_ds(on)': '< 5Ω', 'V_gs(th)': '2.1V' },
+            'BS170': { 'Tipe': 'N-Channel MOSFET', 'Pinout': '1:S, 2:G, 3:D (TO-92)', 'V_dss': '60V', 'I_d': '500mA', 'R_ds(on)': '< 5Ω', 'V_gs(th)': '2.1V' },
+            // --- MOSFET Power (Arus Tinggi) ---
+            'IRF540N': { 'Tipe': 'N-Channel Power MOSFET', 'Pinout': '1:G, 2:D, 3:S (TO-220)', 'V_dss': '100V', 'I_d': '33A', 'R_ds(on)': '44mΩ @ 10V', 'P_d': '130W' },
+            'IRF9540N': { 'Tipe': 'P-Channel Power MOSFET', 'Pinout': '1:G, 2:D, 3:S (TO-220)', 'V_dss': '-100V', 'I_d': '-23A', 'R_ds(on)': '117mΩ @ -10V', 'P_d': '140W' },
+            'IRFZ44N': { 'Tipe': 'N-Channel Power MOSFET', 'Pinout': '1:G, 2:D, 3:S (TO-220)', 'V_dss': '55V', 'I_d': '49A', 'R_ds(on)': '17.5mΩ @ 10V', 'P_d': '94W' },
+            'IRLZ44N': { 'Tipe': 'N-Ch Logic Level MOSFET', 'Pinout': '1:G, 2:D, 3:S (TO-220)', 'V_dss': '55V', 'I_d': '47A', 'R_ds(on)': '22mΩ @ 5V', 'Info': 'Bisa di-drive dgn 5V logic' },
+            'IRFP260N': { 'Tipe': 'N-Channel Power MOSFET', 'Pinout': '1:G, 2:D, 3:S (TO-247)', 'V_dss': '200V', 'I_d': '50A', 'R_ds(on)': '40mΩ @ 10V', 'P_d': '300W' },
+        },
+        opamp: {
+            // --- General Purpose Op-Amps ---
+            'LM741': { 'Tipe': 'Single GP Op-Amp', 'V_supply': '±5V to ±18V', 'GBP': '1MHz', 'Slew_Rate': '0.5V/µs', 'Catatan': 'Klasik, tapi performa rendah' },
+            'LM358': { 'Tipe': 'Dual GP Op-Amp', 'V_supply': '3-32V (single), ±1.5-16V (dual)', 'GBP': '0.7MHz', 'Slew_Rate': '0.3V/µs', 'Catatan': 'Sangat umum, low power' },
+            'LM324': { 'Tipe': 'Quad GP Op-Amp', 'V_supply': '3-32V (single), ±1.5-16V (dual)', 'GBP': '1MHz', 'Slew_Rate': '0.5V/µs', 'Catatan': 'Versi 4-channel dari LM358' },
+            'RC4558': { 'Tipe': 'Dual GP Op-Amp', 'V_supply': '±5V to ±15V', 'GBP': '3MHz', 'Slew_Rate': '1.7V/µs', 'Catatan': 'Populer di sirkuit audio' },
+            // --- JFET Input Op-Amps ---
+            'TL071': { 'Tipe': 'Single Low-Noise JFET Op-Amp', 'V_supply': '±3.5V to ±18V', 'GBP': '3MHz', 'Slew_Rate': '13V/µs', 'Input_Bias': '65pA (sangat rendah)' },
+            'TL072': { 'Tipe': 'Dual Low-Noise JFET Op-Amp', 'V_supply': '±3.5V to ±18V', 'GBP': '3MHz', 'Slew_Rate': '13V/µs', 'Input_Bias': '65pA' },
+            'TL074': { 'Tipe': 'Quad Low-Noise JFET Op-Amp', 'V_supply': '±3.5V to ±18V', 'GBP': '3MHz', 'Slew_Rate': '13V/µs', 'Input_Bias': '65pA' },
+            'TL082': { 'Tipe': 'Dual JFET GP Op-Amp', 'V_supply': '±3.5V to ±18V', 'GBP': '3MHz', 'Slew_Rate': '13V/µs', 'Catatan': 'Versi general purpose dari TL072' },
+            // --- High Performance & Audio ---
+            'NE5532': { 'Tipe': 'Dual Low-Noise Audio Op-Amp', 'V_supply': '±5V to ±15V', 'GBP': '10MHz', 'Slew_Rate': '9V/µs', 'Noise': '5nV/√Hz (sangat rendah)' },
+            'NE5534': { 'Tipe': 'Single Low-Noise Audio Op-Amp', 'V_supply': '±5V to ±20V', 'GBP': '10MHz', 'Slew_Rate': '13V/µs', 'Catatan': 'Versi single dari NE5532' },
+            'OPA2134': { 'Tipe': 'Dual FET High-Perf Audio Op-Amp', 'V_supply': '±2.5V to ±18V', 'GBP': '8MHz', 'Slew_Rate': '20V/µs', 'THD+N': '0.00008%' },
+            // --- Precision Op-Amps ---
+            'OP07': { 'Tipe': 'Single Ultra-Low Offset Op-Amp', 'V_supply': '±3V to ±18V', 'V_os': '30µV (max)', 'GBP': '0.6MHz', 'Catatan': 'Untuk aplikasi presisi DC' },
+            'AD620': { 'Tipe': 'Instrumentation Amplifier', 'V_supply': '±2.3V to ±18V', 'Set_Gain': 'Resistor eksternal (1-10,000)', 'V_os': '50µV (max)', 'Catatan': 'Bukan op-amp biasa, In-Amp' },
+            // --- Rail-to-Rail Op-Amps ---
+            'MCP6002': { 'Tipe': 'Dual Rail-to-Rail Op-Amp', 'V_supply': '1.8V to 6V (single)', 'GBP': '1MHz', 'Slew_Rate': '0.6V/µs', 'Catatan': 'Bekerja dengan VCC rendah (e.g. 3.3V/5V)' },
+            // --- High Speed Op-Amps ---
+            'AD829': { 'Tipe': 'Single High Speed, Low Noise', 'V_supply': '±5V to ±15V', 'GBP': '120MHz', 'Slew_Rate': '230V/µs', 'Catatan': 'Untuk video dan sinyal cepat' },
+            // --- Comparators (IC Terkait) ---
+            'LM393': { 'Tipe': 'Dual Differential Comparator', 'V_supply': '2-36V (single), ±1-18V (dual)', 'Response_Time': '1.3µs', 'Output': 'Open-Collector' },
+            'LM339': { 'Tipe': 'Quad Differential Comparator', 'V_supply': '2-36V (single), ±1-18V (dual)', 'Response_Time': '1.3µs', 'Output': 'Open-Collector' },
+            // --- Other Popular ICs ---
+            'NE555': { 'Tipe': 'Timer IC', 'V_supply': '4.5V to 16V', 'I_out': '200mA (source/sink)', 'Mode': 'Astable, Monostable', 'Catatan': 'Sangat serbaguna' },
+            'LM317': { 'Tipe': 'Adjustable Voltage Regulator', 'V_in': '40V max', 'V_out': '1.25V to 37V', 'I_out': '1.5A', 'Catatan': 'Regulator tegangan positif' },
+            'L7805': { 'Tipe': 'Fixed 5V Voltage Regulator', 'V_in': '7.5V to 35V', 'V_out': '5V', 'I_out': '1A (dengan heatsink)', 'Catatan': 'Regulator 5V paling umum' },
+            'L7812': { 'Tipe': 'Fixed 12V Voltage Regulator', 'V_in': '14.5V to 35V', 'V_out': '12V', 'I_out': '1A (dengan heatsink)', 'Catatan': 'Regulator 12V umum' },
+        }
+    };
+
+    // --- FUNGSI UTAMA ---
+
+    function openTab(evt, tabName) {
+        let i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-pane");
+        for (i = 0; i < tabcontent.length; i++) tabcontent[i].style.display = "none";
+        tablinks = document.getElementsByClassName("tab-link");
+        for (i = 0; i < tablinks.length; i++) tablinks[i].className = tablinks[i].className.replace(" active", "");
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    function toggleResistorBands() {
+        const type = document.querySelector('input[name="resistorType"]:checked').value;
+        document.getElementById('resistor4band').style.display = (type === '4') ? 'block' : 'none';
+        document.getElementById('resistor5band').style.display = (type === '5') ? 'block' : 'none';
+        calculateResistor();
+    }
+
+    function formatResistance(value) {
+        if (value >= 1000000) return (value / 1000000).toPrecision(3) + ' MΩ';
+        if (value >= 1000) return (value / 1000).toPrecision(3) + ' kΩ';
+        return value.toPrecision(3) + ' Ω';
+    }
+
+    function calculateResistor() {
+        const type = document.querySelector('input[name="resistorType"]:checked').value;
+        let vals, mult, tol;
+        if (type === '4') {
+            vals = [document.getElementById('r4b1').value, document.getElementById('r4b2').value];
+            mult = document.getElementById('r4b3').value;
+            tol = document.getElementById('r4b4').value;
+        } else {
+            vals = [document.getElementById('r5b1').value, document.getElementById('r5b2').value, document.getElementById('r5b3').value];
+            mult = document.getElementById('r5b4').value;
+            tol = document.getElementById('r5b5').value;
+        }
+
+        const resultDiv = document.getElementById('resistorResult');
+        if (vals.some(v => v === "") || !mult || !tol) {
+            resultDiv.innerHTML = "Lengkapi semua pilihan warna.";
+            return;
+        }
+        
+        const baseValue = parseInt(vals.join(''));
+        const finalValue = baseValue * resistorData.multipliers[mult].value;
+        const toleranceValue = resistorData.tolerances[tol].value;
+        
+        resultDiv.innerHTML = `Nilai: <strong>${formatResistance(finalValue)}</strong> Toleransi: <strong>${toleranceValue}</strong>`;
+    }
+
+    function formatCapacitance(pValue) {
+        if (pValue < 1000) return `${pValue} pF`;
+        if (pValue < 1000000) return `${(pValue / 1000).toString().replace(/\.?0+$/, '')} nF`;
+        return `${(pValue / 1000000).toString().replace(/\.?0+$/, '')} µF`;
+    }
+    
+    function calculateCapacitor() {
+        const code = document.getElementById('capacitorCode').value.trim();
+        const resultDiv = document.getElementById('capacitorResult');
+        
+        if (!/^\d{3}$/.test(code)) {
+            resultDiv.innerHTML = (code === "") ? "Masukkan kode untuk melihat nilai." : "Masukkan 3 digit angka.";
+            return;
+        }
+        
+        const valueInPf = parseInt(code.substring(0, 2)) * Math.pow(10, parseInt(code[2]));
+        resultDiv.innerHTML = `Nilai: <strong>${formatCapacitance(valueInPf)}</strong> (${valueInPf} pF)`;
+    }
+    
+    function showSpec(type) {
+        const selectedValue = document.getElementById(`${type}Select`).value;
+        const resultDiv = document.getElementById(`${type}Result`);
+        
+        if (!selectedValue) {
+            resultDiv.innerHTML = `Pilih ${type === 'opamp' ? 'IC' : type} untuk melihat spesifikasi.`;
+            resultDiv.style.textAlign = 'center';
+            resultDiv.style.alignItems = 'center';
+            resultDiv.style.justifyContent = 'center';
+            return;
+        }
+        
+        const data = specData[type][selectedValue];
+        let tableHtml = '<table class="spec-table">';
+        
+        for (const key in data) {
+            tableHtml += `<tr><th>${key.replace(/_/g, ' ')}</th><td>${data[key]}</td></tr>`;
+        }
+        
+        tableHtml += '</table>';
+        resultDiv.innerHTML = tableHtml;
+        resultDiv.style.textAlign = 'left';
+        resultDiv.style.alignItems = 'flex-start';
+        resultDiv.style.justifyContent = 'flex-start';
+    }
+
+    // --- FUNGSI INISIALISASI ---
+    
+    function populateResistorDropdowns() {
+        let digitOptions = '<option value="">-Gelang-</option>';
+        for (const val in resistorData.colors) {
+            digitOptions += `<option value="${val}">${resistorData.colors[val]}</option>`;
+        }
+        let multOptions = '<option value="">-Pengali-</option>';
+        for (const val in resistorData.multipliers) {
+            multOptions += `<option value="${val}">${resistorData.multipliers[val].name}</option>`;
+        }
+        let tolOptions = '<option value="">-Toleransi-</option>';
+        for (const val in resistorData.tolerances) {
+            tolOptions += `<option value="${val}">${resistorData.tolerances[val].name} (${resistorData.tolerances[val].value})</option>`;
+        }
+        const digitOptionsNoBlack = digitOptions.replace('<option value="0">Hitam</option>', '');
+        document.getElementById('r4b1').innerHTML = digitOptionsNoBlack;
+        document.getElementById('r4b2').innerHTML = digitOptions;
+        document.getElementById('r4b3').innerHTML = multOptions;
+        document.getElementById('r4b4').innerHTML = tolOptions;
+        document.getElementById('r5b1').innerHTML = digitOptionsNoBlack;
+        document.getElementById('r5b2').innerHTML = digitOptions;
+        document.getElementById('r5b3').innerHTML = digitOptions;
+        document.getElementById('r5b4').innerHTML = multOptions;
+        document.getElementById('r5b5').innerHTML = tolOptions;
+    }
+    
+    function populateSpecDropdowns() {
+        for (const type in specData) {
+            const select = document.getElementById(`${type}Select`);
+            const sortedKeys = Object.keys(specData[type]).sort(); // Urutkan berdasarkan nama
+            const options = sortedKeys.map(key => `<option value="${key}">${key}</option>`).join('');
+            select.innerHTML += options;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        populateResistorDropdowns();
+        populateSpecDropdowns();
+    });
+
+    </script>
+
+</body>
+</html>
